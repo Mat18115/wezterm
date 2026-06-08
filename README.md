@@ -1,40 +1,52 @@
-# Wez's Terminal
+# Mat18115's WezTerm Fork
 
-<img height="128" alt="WezTerm Icon" src="https://raw.githubusercontent.com/wezterm/wezterm/main/assets/icon/wezterm-icon.svg" align="left"> *A GPU-accelerated cross-platform terminal emulator and multiplexer written by <a href="https://github.com/wez">@wez</a> and implemented in <a href="https://www.rust-lang.org/">Rust</a>*
+This is a personal WezTerm fork used for a small set of workflow patches while
+they are not available in upstream WezTerm releases.
 
-User facing docs and guide at: https://wezterm.org/
+Upstream project: <https://github.com/wezterm/wezterm>
 
-![Screenshot](docs/screenshots/two.png)
+This branch is currently based on upstream commit
+[`8afe0ad30`](https://github.com/wezterm/wezterm/commit/8afe0ad30739c5aa106c19e8a75b1dfc83bcfb56).
 
-*Screenshot of wezterm on macOS, running vim*
+## Custom Changes
 
-## Installation
+- Exposes a Lua mux API for exact pane swaps:
+  `tab:swap_active_with_id(pane_id, keep_focus)`.
+- Enables directional pane-swap shortcuts in my dotfiles by combining
+  `tab:get_pane_direction(direction)` with `tab:swap_active_with_id(...)`.
+- Merges `augment-command-palette` metadata into matching keybinding-derived
+  command palette rows, so custom commands can show friendly labels, docs,
+  icons, and their shortcut on a single row.
 
-https://wezterm.org/installation
+## Branches
 
-## Getting help
+- `main` mirrors upstream `wezterm/wezterm`.
+- `personal` carries my local patches and is the branch I build from.
 
-This is a spare time project, so please bear with me.  There are a couple of channels for support:
+## Updating This Fork
 
-* You can use the [GitHub issue tracker](https://github.com/wezterm/wezterm/issues) to see if someone else has a similar issue, or to file a new one.
-* Start or join a thread in our [GitHub Discussions](https://github.com/wezterm/wezterm/discussions); if you have general
-  questions or want to chat with other wezterm users, you're welcome here!
-* There is a [Matrix room via Element.io](https://app.element.io/#/room/#wezterm:matrix.org)
-  for (potentially!) real time discussions.
+The local workflow uses my dotfiles helper:
 
-The GitHub Discussions and Element/Gitter rooms are better suited for questions
-than bug reports, but don't be afraid to use whichever you are most comfortable
-using and we'll work it out.
+```powershell
+D:\Coding\DOTFILES\Powershell\Scripts\GitSyncFork\GitSyncFork.ps1
+```
 
-## Supporting the Project
+Run it from this repository while on `personal`. It syncs `main` from
+`upstream/main`, pushes `main` to this fork, rebases `personal` onto `main`, and
+pushes `personal` with `--force-with-lease`.
 
-If you use and like WezTerm, please consider sponsoring it: your support helps
-to cover the fees required to maintain the project and to validate the time
-spent working on it!
+Manual equivalent:
 
-[Read more about sponsoring](https://wezterm.org/sponsor.html).
+```powershell
+git switch main
+git pull upstream main
+git push origin main
+git switch personal
+git rebase main
+git push --force-with-lease origin personal
+```
 
-* [![Sponsor WezTerm](https://img.shields.io/github/sponsors/wez?label=Sponsor%20WezTerm&logo=github&style=for-the-badge)](https://github.com/sponsors/wez)
-* [Patreon](https://patreon.com/WezFurlong)
-* [Ko-Fi](https://ko-fi.com/wezfurlong)
-* [Liberapay](https://liberapay.com/wez)
+## Building
+
+My local Windows portable build helper is `rebuild-portable.ps1` in the local
+clone. It is machine-specific and intentionally not part of this public fork.
