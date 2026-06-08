@@ -113,17 +113,28 @@ fn build_commands(
     }) {
         Ok(entries) => {
             for entry in entries {
-                commands.push(ExpandedCommand {
-                    brief: entry.brief.into(),
-                    doc: match entry.doc {
-                        Some(doc) => doc.into(),
-                        None => "".into(),
-                    },
-                    action: entry.action,
-                    keys: vec![],
-                    menubar: &[],
-                    icon: entry.icon.map(Cow::Owned),
-                });
+                let action = entry.action;
+                let brief = entry.brief.into();
+                let doc = match entry.doc {
+                    Some(doc) => doc.into(),
+                    None => "".into(),
+                };
+                let icon = entry.icon.map(Cow::Owned);
+
+                if let Some(existing) = commands.iter_mut().find(|cmd| cmd.action == action) {
+                    existing.brief = brief;
+                    existing.doc = doc;
+                    existing.icon = icon;
+                } else {
+                    commands.push(ExpandedCommand {
+                        brief,
+                        doc,
+                        action,
+                        keys: vec![],
+                        menubar: &[],
+                        icon,
+                    });
+                }
             }
         }
         Err(err) => {
